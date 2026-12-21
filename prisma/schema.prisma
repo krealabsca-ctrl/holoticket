@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique @db.VarChar(120)
+  name          String    @db.VarChar(80)
+  documentId    String?   @unique @db.VarChar(20) // cédula: V-12345678
+  phone         String?   @db.VarChar(20)
+  passwordHash  String    @db.VarChar(100)
+  role          Role      @default(CUSTOMER)
+  emailVerified DateTime?
+  twoFactor     Boolean   @default(false)
+  failedLogins  Int       @default(0)
+  lockedUntil   DateTime?
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  orders        Order[]
+  tickets       Ticket[]
+}
+
+enum Role {
+  CUSTOMER
+  SCANNER
+  ADMIN
+}
+
+model Venue {
+  id     String  @id @default(cuid())
+  name   String
+  city   String
+  sport  Sport
+  lat    Float
+  lng    Float
+  zones  Zone[]
+  events Event[]
+}
+
+enum Sport {
+  BASEBALL
+  FOOTBALL
+  BASKETBALL
+}
+
+model Zone {
+  id      String @id @default(cuid())
+  venueId String
+  venue   Venue  @relation(fields: [venueId], references: [id])
+  code    String
+  name    String
+  color   String
+  seats   Seat[]
+
+  @@unique([venueId, code])
+}
+
+model Seat {
+  id     String @id @default(cuid())
+  zoneId String
+  zone   Zone   @relation(fields: [zoneId], references: [id])
+  row    String
+  number Int
+  // Coordenadas 3D para simular la vista desde el puesto
+  x      Float
+  y      Float
+  z      Float
+
+  @@unique([zoneId, row, number])
+}
+
+model Event {
+  id       String      @id @default(cuid())
+  venueId  String
+  venue    Venue       @relation(fields: [venueId], references: [id])
+  title    String
+  homeTeam String
+  awayTeam String
+  startsAt DateTime
+  status   EventStatus @default(ON_SALE)
+  prices   ZonePrice[]
+  tickets  Ticket[]
+}
+
+enum EventStatus {
+  DRAFT
+  ON_SALE
+  SOLD_OUT
+  FINISHED
+  CANCELLED
+}
+
+model ZonePrice {
+  id       String  @id @default(cuid())
+  eventId  String
+  event    Event   @relation(fields: [eventId], references: [id])
+  zoneCode String
+  priceUsd Decimal @db.Decimal(10, 2)
+
+  @@unique([eventId, zoneCode])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id])
+  totalUsd       Decimal     @db.Decimal(10, 2)
+  status         OrderStatus @default(PENDING)
+  provider       String
+  providerRef    String?     @unique
+  idempotencyKey String      @unique
+  createdAt      DateTime    @default(now())
+  tickets        Ticket[]
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Ticket {
+  id        String       @id @default(cuid())
+  code      String       @unique
+  eventId   String
+  event     Event        @relation(fields: [eventId], references: [id])
+  seatId    String
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id])
+  userId    String
+  user      User         @relation(fields: [userId], references: [id])
+  status    TicketStatus @default(VALID)
+  scannedAt DateTime?
+  createdAt DateTime     @default(now())
+
+  // Un asiento solo se puede vender una vez por evento
+  @@unique([eventId, seatId])
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  CANCELLED
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  detail    Json
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([action, createdAt])
+}
