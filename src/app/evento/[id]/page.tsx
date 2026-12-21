@@ -10,11 +10,11 @@ async function EventPageBody({ params }: { params: Promise<{ id: string }> }) {
   const d = new Date(EVENT.startsAt);
   const heading = (
     <>
-      <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-amber-400">
+      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400 sm:text-[11px] sm:tracking-[0.25em]">
         LVBP · {d.toLocaleString("es-VE", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Caracas" })}
       </p>
-      <h1 className="mt-1 text-2xl font-black tracking-tight drop-shadow-[0_2px_20px_rgba(0,0,0,.8)] md:text-4xl">{EVENT.title}</h1>
-      <p className="mt-1 text-sm text-slate-300">{EVENT.venue} · {EVENT.city}</p>
+      <h1 className="mt-1 text-xl font-black leading-tight sm:text-2xl tracking-tight drop-shadow-[0_2px_20px_rgba(0,0,0,.8)] md:text-4xl">{EVENT.title}</h1>
+      <p className="mt-1 text-sm text-slate-300 max-sm:hidden">{EVENT.venue} · {EVENT.city}</p>
     </>
   );
   return (

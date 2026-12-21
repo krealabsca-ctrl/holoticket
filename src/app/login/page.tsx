@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import AuthShell, { Field } from "@/components/AuthShell";
 import { safeNext } from "@/lib/safeNext";
+import { readJson } from "@/lib/http";
 
 function Form() {
   const router = useRouter();
@@ -15,7 +16,7 @@ function Form() {
     const r = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: f.get("email"), password: f.get("password") }) });
     setBusy(false);
-    if (!r.ok) return setErr((await r.json()).error);
+    if (!r.ok) return setErr((await readJson(r)).error ?? "Error");
     router.push(next); router.refresh();
   }
   return (
