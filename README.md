@@ -29,7 +29,7 @@ cp .env.example .env.local   # completa DATABASE_URL y genera los secretos
 npx prisma generate
 npm run dev                  # http://localhost:3000
 ```
-La base de datos se crea con la migración SQL. El paso a paso por SSH está en [MIGRACION.md](MIGRACION.md).
+La base de datos se crea con la migración SQL. El paso a paso por SSH está en [MIGRACION.md](MIGRACION.md), y el despliegue en cPanel en [DEPLOY.md](DEPLOY.md).
 
 ## Estructura
 ```
