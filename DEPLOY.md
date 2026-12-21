@@ -86,6 +86,7 @@ Cópialo: lo usarás en el paso 5.
 ssh somoqtzk
 source /home/somoqtzk/nodevenv/apps/holoticket/22/bin/activate && cd /home/somoqtzk/apps/holoticket
 npm ci                    # también ejecuta "prisma generate"
+npx prisma generate       # por si acaso: cPanel corre postinstall desde nodevenv
 npm run build:server      # next build con límite de memoria
 ```
 Luego en **cPanel → Setup Node.js App → holoticket → Restart**.
@@ -123,6 +124,7 @@ curl -s https://holoticket.somoskrealab.com/api/weather
 |---|---|
 | `503 Service Unavailable` | Mira `~/apps/holoticket/stderr.log`; normalmente falta el `npm run build` o hay un error en `.env`. |
 | `Can't reach database server` | `DATABASE_URL` debe usar `localhost:3306` en el servidor, y la clave debe ir codificada. |
+| `Could not find Prisma Schema` en `npm ci` | cPanel corre `postinstall` dentro de `nodevenv`. Usa `npm ci --ignore-scripts && npx prisma generate`. |
 | `PrismaClientInitializationError ... binary` | Corre `npx prisma generate` con el entorno activado (paso 5) y reinicia. |
 | Página sin estilos / 404 en `/_next` | El `.next` está incompleto: repite el build. |
 | HTTPS inválido | AutoSSL aún no corre o el DNS no apunta: repite el paso 0. |
