@@ -10,6 +10,14 @@ const MAX_FAILS = 5, LOCK_MIN = 15;
 const DUMMY = "$2b$12$Z0V90iyho5Qx1naEm2IUAuVwkvAHseq/0Dwq91KEuq4Tm0RdOBEZ.";
 
 export async function POST(req: Request) {
+  try { return await handle(req); }
+  catch (e) {
+    console.error("[login]", e);
+    return Response.json({ error: "Servicio no disponible. Intenta en unos minutos." }, { status: 503 });
+  }
+}
+
+async function handle(req: Request) {
   const ip = await clientIp();
   if (!(await rateLimit(`login:${ip}`, 20, 900)))
     return Response.json({ error: "Demasiados intentos. Espera 15 minutos." }, { status: 429 });

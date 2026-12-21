@@ -7,6 +7,14 @@ import { rateLimit } from "@/lib/store";
 import { RegisterSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
+  try { return await handle(req); }
+  catch (e) {
+    console.error("[register]", e);
+    return Response.json({ error: "Servicio no disponible. Intenta en unos minutos." }, { status: 503 });
+  }
+}
+
+async function handle(req: Request) {
   const ip = await clientIp();
   if (!(await rateLimit(`register:${ip}`, 5, 3600)))
     return Response.json({ error: "Demasiados registros desde tu red. Intenta en una hora." }, { status: 429 });
@@ -30,7 +38,7 @@ export async function POST(req: Request) {
       return Response.json({ error: "Ya existe una cuenta", fields: f.includes("document")
         ? { documentId: "Esta cédula ya está registrada" } : { email: "Este correo ya está registrado" } }, { status: 409 });
     }
-    console.error("register", e);
+    console.error("[register] BD:", e);
     return Response.json({ error: "No pudimos crear la cuenta. Intenta de nuevo." }, { status: 500 });
   }
 }

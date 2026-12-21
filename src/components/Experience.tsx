@@ -41,7 +41,7 @@ export default function Experience({ heading, weather }: { heading?: ReactNode; 
   const [night, setNight] = useState(true);
   const [resetKey, setResetKey] = useState(0);
   const [intro, setIntro] = useState(true);
-  const [sheet, setSheet] = useState(true); // panel abierto en móvil
+  const [sheet, setSheet] = useState(() => typeof window === "undefined" || window.matchMedia("(min-width: 1024px)").matches); // en móvil empieza cerrado
   const [left, setLeft] = useState(0);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -158,7 +158,7 @@ export default function Experience({ heading, weather }: { heading?: ReactNode; 
       </div>
 
       {/* cabecera del evento */}
-      <div className={`pointer-events-none absolute inset-x-0 top-20 flex flex-wrap items-start justify-between gap-4 px-4 transition-all duration-700 sm:px-8 ${intro ? "-translate-y-4 opacity-0" : "opacity-100"}`}>
+      <div className={`pointer-events-none absolute inset-x-0 top-16 flex flex-wrap sm:top-20 items-start justify-between gap-4 px-4 transition-all duration-700 sm:px-8 ${intro ? "-translate-y-4 opacity-0" : "opacity-100"}`}>
         <div className="max-w-xl">
           {heading}
           {view === "plano" && <div className="pointer-events-auto mt-4 hidden w-max md:block">{weather}</div>}
@@ -166,7 +166,8 @@ export default function Experience({ heading, weather }: { heading?: ReactNode; 
       </div>
 
       {/* barra de vistas abajo al centro */}
-      <div className={`absolute inset-x-0 flex flex-col items-center gap-3 px-3 transition-all duration-700 lg:bottom-5 ${sheet ? "max-lg:bottom-[calc(48svh+14px)] lg:pr-[420px]" : "max-lg:bottom-[70px]"} ${intro ? "pointer-events-none translate-y-6 opacity-0" : "opacity-100"}`}>
+      <div className={`absolute inset-x-0 flex flex-col items-center gap-3 px-3 transition-all duration-700 lg:bottom-5 ${sheet ? "max-lg:bottom-[calc(44svh+12px)] lg:pr-[420px]" : "max-lg:bottom-[76px]"} ${intro ? "pointer-events-none translate-y-6 opacity-0" : "opacity-100"}`}>
+        <div className={`flex justify-center ${sheet ? "max-lg:hidden" : ""}`}>
         {view === "plano" ? (
           hz ? (
             <div className="rounded-2xl bg-[#0B1020]/85 px-5 py-2.5 text-center ring-1 backdrop-blur" style={{ boxShadow: `inset 0 0 0 1px ${hz.color}88` }}>
@@ -187,6 +188,7 @@ export default function Experience({ heading, weather }: { heading?: ReactNode; 
               : <>Fila <b>{hold?.row}</b> · Asiento <b>{hold?.n}</b> en <b>{hold?.zone.name}</b>. Arrastra para mirar, rueda para acercar.</>}
           </div>
         )}
+        </div>
         <div className="flex flex-wrap justify-center gap-1.5 rounded-full bg-[#0B1020]/70 p-1.5 ring-1 ring-white/10 backdrop-blur">
           {TABS.map((t) => (
             <button key={t.id} disabled={t.id !== "plano" && !zone} onClick={() => setView(t.id)}
@@ -207,9 +209,16 @@ export default function Experience({ heading, weather }: { heading?: ReactNode; 
 
       {/* panel lateral flotante (hoja inferior en móvil) */}
       <section className={`ht-glass absolute flex flex-col transition-all duration-700
-        max-lg:inset-x-2 max-lg:bottom-2 max-lg:h-[48svh] lg:bottom-6 lg:right-6 lg:top-24 lg:w-[390px]
-        ${intro ? "pointer-events-none translate-x-6 opacity-0" : "opacity-100"} ${!sheet ? "max-lg:translate-y-[calc(100%-56px)] lg:translate-x-[calc(100%+24px)]" : ""}`}>
-        <button onClick={() => setSheet((x) => !x)} className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-white/25 lg:hidden" aria-label="Mostrar u ocultar panel" />
+        max-lg:inset-x-2 max-lg:bottom-2 max-lg:h-[44svh] lg:bottom-6 lg:right-6 lg:top-24 lg:w-[390px]
+        ${intro ? "pointer-events-none translate-x-6 opacity-0" : "opacity-100"} ${!sheet ? "max-lg:translate-y-[calc(100%-64px)] lg:translate-x-[calc(100%+24px)]" : ""}`}>
+        <button onClick={() => setSheet((x) => !x)} aria-label={sheet ? "Ocultar panel" : "Mostrar panel"}
+          className="flex h-14 shrink-0 items-center justify-between gap-3 px-5 lg:hidden">
+          <span className="text-sm font-bold">
+            {hold ? `${hold.zone.name} · Fila ${hold.row} · ${hold.n}` : zone ? `${zone.name} · elige tu asiento` : "Elige una zona"}
+            {!hold && !zone && <span className="ml-2 font-normal text-slate-400">desde ${Math.min(...ZONES.map((z) => z.price))}</span>}
+          </span>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10"><Icon d={sheet ? "M6 9l6 6 6-6" : "M18 15l-6-6-6 6"} /></span>
+        </button>
         {/* pestaña para ocultar/mostrar el panel en escritorio */}
         <button onClick={() => setSheet((x) => !x)} aria-label={sheet ? "Ocultar panel" : "Mostrar panel"}
           className="absolute -left-11 top-1/2 hidden h-16 w-9 -translate-y-1/2 place-items-center rounded-l-2xl bg-[#0B1020]/80 text-slate-300 ring-1 ring-white/10 backdrop-blur hover:text-white lg:grid">

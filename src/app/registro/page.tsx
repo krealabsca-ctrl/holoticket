@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import AuthShell, { Field } from "@/components/AuthShell";
 import { safeNext } from "@/lib/safeNext";
+import { readJson } from "@/lib/http";
 
 const rules = [
   { t: "10+ caracteres", ok: (p: string) => p.length >= 10 },
@@ -27,8 +28,8 @@ function Form() {
     const r = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: f.name, email: f.email, documentId: f.documentId, phone: f.phone, password: pw, accept: f.accept === "on" }) });
     setBusy(false);
-    const j = await r.json();
-    if (!r.ok) { setErr(j.error); setFields(j.fields ?? {}); return; }
+    const j = await readJson(r);
+    if (!r.ok) { setErr(j.error ?? "Error"); setFields(j.fields ?? {}); return; }
     router.push(next); router.refresh();
   }
 
