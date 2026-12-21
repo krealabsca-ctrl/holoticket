@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "node server.js",
     "lint": "eslint",
-    "postinstall": "prisma generate",
-    "build:server": "NODE_OPTIONS=--max-old-space-size=1536 next build"
+    "postinstall": "prisma generate --schema \"${INIT_CWD:-.}/prisma/schema.prisma\"",
+    "build:server": "NODE_OPTIONS=--max-old-space-size=2048 next build --webpack",
+    "pack": "next build && tar czf next-build.tgz .next"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
